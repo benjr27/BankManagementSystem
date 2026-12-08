@@ -61,11 +61,35 @@ public class Main {
                     break;
 
                 case 3:
-                    System.out.println("Search Account");
+                    boolean found = false;
+                    System.out.print("Enter the account number:");
+                    int num = sc.nextInt();
+                    for (int i = 0; i < count; i++) {
+                        if (accounts[i].getAccountNumber() == num) {
+                            found = true;
+                            accounts[i].displayAccountDetails();
+                        }
+                    }
+                    if (!found) {
+                        System.out.println("Account not found");
+                    }
                     break;
 
                 case 4:
-                    System.out.println("Deposit Money");
+                    boolean dept_found=false;
+                    System.out.print("Enter the account number:");
+                    int dep_num = sc.nextInt();
+                    for (int i = 0; i < count; i++) {
+                        if (accounts[i].getAccountNumber() == dep_num) {
+                            dept_found=true;
+                            System.out.print("Enter the amount to add:");
+                            double dept_amount=sc.nextDouble();
+                            accounts[i].deposit(dept_amount);
+                        }
+                    }
+                    if(!dept_found) {
+                            System.out.println("Account not found");
+                        }
                     break;
 
                 case 5:
