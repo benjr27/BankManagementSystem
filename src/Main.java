@@ -1,49 +1,91 @@
+import java.util.Scanner;
+
 public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+
     public static void main(String[] args) {
-        // Account a1=new Account(1234, "Benic Jeroshin", 70000);
-        // Account a2=new Account(5678, "Bill Jerwin", 100000);
-        // Account a3=new Account(91011, "Melvin", 50000);
-        // a1.displayAccountDetails();
-        // a2.displayAccountDetails();
-        // a3.displayAccountDetails();
 
-        // a1.deposit(30000);
-        // a1.withdraw(25000);
-        // a1.displayAccountDetails();
+        Account[] accounts = new Account[10];
+        int count = 0;
+        int choice = 0;
 
-        Account[] accounts = new Account[3];
+        while (choice != 7) {
 
-        accounts[0] = new Account(1001, "Ben", 70000);
-        accounts[1] = new Account(1002, "John", 40000);
-        accounts[2] = new Account(1003, "David", 25000);
+            // Menu display
+            System.out.println("\n================================");
+            System.out.println("     BANK MANAGEMENT SYSTEM");
+            System.out.println("================================");
 
-        // for(Account acc:accounts){
-        // acc.displayAccountDetails();
-        // }
-        // boolean found = false;
-        // for (int i = 0; i < accounts.length; i++) {
-        //     if (accounts[i].getAccountNumber() == 1002) {
-        //         found = true;
-        //         accounts[i].deposit(5000);
-        //         accounts[i].displayAccountDetails();
-        //     }
-        // }
-        // if (found == false) {
-        //     System.out.println("Account not found");
-        // }
-        boolean find = false;
-        for (int i = 0; i < accounts.length; i++) {
-            if (accounts[i].getAccountNumber() == 1001) {
-                find= true;
-                accounts[i].displayAccountDetails();
-                accounts[i].withdraw(10000);
-                accounts[i].displayAccountDetails();
+            System.out.println("1. Create Account");
+            System.out.println("2. Display All Accounts");
+            System.out.println("3. Search Account");
+            System.out.println("4. Deposit Money");
+            System.out.println("5. Withdraw Money");
+            System.out.println("6. Check Balance");
+            System.out.println("7. Exit");
+
+            System.out.print("\nEnter your choice: ");
+            choice = sc.nextInt();
+
+            // Menu operations
+            switch (choice) {
+
+                case 1:
+                    // YOUR TASK: Implement Account Creation
+                    if (count < accounts.length) {
+                        sc.nextLine();
+                        System.out.print("Enter the name:");
+                        String name = sc.nextLine();
+                        System.out.print("Enter acc number:");
+                        int acc_no = sc.nextInt();
+                        System.out.print("Enter the amount:");
+                        double amount = sc.nextDouble();
+                        accounts[count] = new Account(acc_no, name, amount);
+                        count++;
+                        System.out.println("Account created successfully");
+                    } else {
+                        System.out.println("Account list is full!");
+                    }
+                    break;
+
+                case 2:
+                    System.out.println("Display All Accounts");
+                    if (count == 0) {
+                        System.out.println("No account existed");
+                    } else {
+                        for (int i = 0; i < count; i++) {
+                            accounts[i].displayAccountDetails();
+                        }
+                    }
+                    break;
+
+                case 3:
+                    System.out.println("Search Account");
+                    break;
+
+                case 4:
+                    System.out.println("Deposit Money");
+                    break;
+
+                case 5:
+                    System.out.println("Withdraw Money");
+                    break;
+
+                case 6:
+                    System.out.println("Check Balance");
+                    break;
+
+                case 7:
+                    System.out.println("Thank you for using our banking system!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice!");
+                    break;
             }
         }
-        if (!find) {
-            System.out.println("Account not found");
-        }
-        // accounts[2].deposit(5000);
-        // accounts[2].displayAccountDetails();
+
+        sc.close();
     }
 }
