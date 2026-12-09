@@ -1,0 +1,6 @@
+/**
+ * BufferedReader
+ */
+public class BufferedReader {
+
+}
