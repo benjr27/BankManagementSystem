@@ -1,4 +1,7 @@
+import java.util.ArrayList;
 import java.util.Scanner;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Main {
 
@@ -7,10 +10,12 @@ public class Main {
     public static void main(String[] args) {
 
         Account[] accounts = new Account[10];
+        ArrayList<Transaction> transactions = new ArrayList<>();
+
         int count = FileHandler.loadAccounts(accounts);
         int choice = 0;
 
-        while (choice != 7) {
+        while (choice != 8) {
 
             System.out.println("\n================================");
             System.out.println("       BANK MANAGEMENT SYSTEM");
@@ -22,37 +27,26 @@ public class Main {
             System.out.println("4. Deposit Money");
             System.out.println("5. Withdraw Money");
             System.out.println("6. Check Balance");
-            System.out.println("7. Exit");
+            System.out.println("7. Transaction History");
+            System.out.println("8. Exit");
 
-            System.out.print("\nPlease select an option (1-7): ");
+            System.out.print("\nSelect an option: ");
             choice = sc.nextInt();
 
             switch (choice) {
 
-                case 1: {
+                case 1:
 
                     if (count >= accounts.length) {
-                        System.out.println("\nAccount list is full!");
+                        System.out.println("Account list is full!");
                         break;
                     }
-
-                    System.out.println("\n--- Create New Account ---");
 
                     System.out.print("Enter account number: ");
                     int accountNumber = sc.nextInt();
 
-                    boolean accountExists = false;
-
-                    for (int i = 0; i < count; i++) {
-
-                        if (accounts[i].getAccountNumber() == accountNumber) {
-                            accountExists = true;
-                            break;
-                        }
-                    }
-
-                    if (accountExists) {
-                        System.out.println("\nAccount number already exists!");
+                    if (findAccount(accounts, count, accountNumber) != null) {
+                        System.out.println("Account number already exists!");
                         break;
                     }
 
@@ -66,57 +60,47 @@ public class Main {
 
                     try {
                         accounts[count] = new Account(accountNumber, name, balance);
+
                         FileHandler.saveAccount(accounts[count]);
+
                         count++;
 
-                        System.out.println("\nAccount created successfully!");
-                        System.out.println("Welcome, " + name + "!");
+                        System.out.println("Account created successfully!");
 
                     } catch (IllegalArgumentException e) {
-                        System.out.println("\nAccount creation failed: " + e.getMessage());
+                        System.out.println("Error: " + e.getMessage());
                     }
 
                     break;
-                }
 
                 case 2:
 
                     if (count == 0) {
-                        System.out.println("\nNo accounts available!");
+                        System.out.println("No accounts available!");
                     } else {
-
-                        System.out.println("\n--- All Account Details ---");
-
                         for (int i = 0; i < count; i++) {
                             accounts[i].displayAccountDetails();
                         }
-
-                        System.out.println("Total accounts: " + count);
                     }
 
                     break;
 
                 case 3:
 
-                    System.out.println("\n--- Search Account ---");
-
-                    System.out.print("Enter account number to search: ");
+                    System.out.print("Enter account number: ");
                     int searchNumber = sc.nextInt();
 
                     Account searchAccount = findAccount(accounts, count, searchNumber);
 
                     if (searchAccount != null) {
-                        System.out.println("\nAccount found successfully!");
                         searchAccount.displayAccountDetails();
                     } else {
-                        System.out.println("\nAccount not found!");
+                        System.out.println("Account not found!");
                     }
 
                     break;
 
                 case 4:
-
-                    System.out.println("\n--- Deposit Money ---");
 
                     System.out.print("Enter account number: ");
                     int depositNumber = sc.nextInt();
@@ -128,18 +112,22 @@ public class Main {
                         System.out.print("Enter deposit amount: ");
                         double depositAmount = sc.nextDouble();
 
+                        double oldBalance = depositAccount.getBalance();
+
                         depositAccount.deposit(depositAmount);
-                        depositAccount.displayAccountDetails();
+
+                        if (depositAccount.getBalance() > oldBalance) {
+                            addTransaction(transactions, "Deposit", depositAmount);
+                            FileHandler.updateAccounts(accounts, count);
+                        }
 
                     } else {
-                        System.out.println("\nAccount not found!");
+                        System.out.println("Account not found!");
                     }
 
                     break;
 
                 case 5:
-
-                    System.out.println("\n--- Withdraw Money ---");
 
                     System.out.print("Enter account number: ");
                     int withdrawNumber = sc.nextInt();
@@ -151,18 +139,22 @@ public class Main {
                         System.out.print("Enter withdrawal amount: ");
                         double withdrawAmount = sc.nextDouble();
 
+                        double oldBalance = withdrawAccount.getBalance();
+
                         withdrawAccount.withdraw(withdrawAmount);
-                        withdrawAccount.displayAccountDetails();
+
+                        if (withdrawAccount.getBalance() < oldBalance) {
+                            addTransaction(transactions, "Withdraw", withdrawAmount);
+                            FileHandler.updateAccounts(accounts, count);
+                        }
 
                     } else {
-                        System.out.println("\nAccount not found!");
+                        System.out.println("Account not found!");
                     }
 
                     break;
 
                 case 6:
-
-                    System.out.println("\n--- Check Balance ---");
 
                     System.out.print("Enter account number: ");
                     int balanceNumber = sc.nextInt();
@@ -170,45 +162,40 @@ public class Main {
                     Account balanceAccount = findAccount(accounts, count, balanceNumber);
 
                     if (balanceAccount != null) {
-
-                        System.out.println("\nAccount verified successfully!");
                         System.out.println("Account Holder: "
                                 + balanceAccount.getAccountHolderName());
+
                         System.out.println("Available Balance: "
                                 + balanceAccount.getBalance());
-
                     } else {
-                        System.out.println("\nAccount not found!");
+                        System.out.println("Account not found!");
                     }
 
                     break;
 
                 case 7:
 
-                    System.out.println("\n================================");
+                    displayTransactionHistory(transactions);
+
+                    break;
+
+                case 8:
+
                     System.out.println("Thank you for using our banking system!");
-                    System.out.println("Have a nice day!");
-                    System.out.println("================================");
 
                     break;
 
                 default:
 
-                    System.out.println("\nInvalid choice!");
-                    System.out.println("Please select a number between 1 and 7.");
+                    System.out.println("Invalid choice! Select between 1 and 8.");
 
                     break;
             }
 
-            // 2-second delay before displaying the next menu
-            if (choice != 7) {
-
+            if (choice != 8) {
                 try {
                     Thread.sleep(2000);
-
                 } catch (InterruptedException e) {
-
-                    System.out.println("Delay interrupted!");
                     Thread.currentThread().interrupt();
                     break;
                 }
@@ -218,7 +205,6 @@ public class Main {
         sc.close();
     }
 
-    // Reusable method to search for an account
     public static Account findAccount(Account[] accounts, int count, int accountNumber) {
 
         for (int i = 0; i < count; i++) {
@@ -229,5 +215,49 @@ public class Main {
         }
 
         return null;
+    }
+
+    public static void addTransaction(
+            ArrayList<Transaction> transactions,
+            String type,
+            double amount) {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
+        String date = now.format(formatter);
+
+        Transaction transaction = new Transaction(type, amount, date);
+
+        transactions.add(transaction);
+
+        System.out.println("Transaction recorded successfully!");
+    }
+
+    public static void displayTransactionHistory(
+            ArrayList<Transaction> transactions) {
+
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions available!");
+            return;
+        }
+
+        System.out.println("\n===== TRANSACTION HISTORY =====");
+
+        for (int i = 0; i < transactions.size(); i++) {
+
+            System.out.println("\nTransaction " + (i + 1));
+
+            System.out.println("Type: "
+                    + transactions.get(i).getType());
+
+            System.out.println("Amount: "
+                    + transactions.get(i).getAmount());
+
+            System.out.println("Date: "
+                    + transactions.get(i).getDate());
+        }
     }
 }

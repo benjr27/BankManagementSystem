@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.BufferedWriter;
 import java.io.BufferedReader;
 import java.io.FileWriter;
@@ -31,6 +32,7 @@ public class FileHandler {
 
         int count = 0;
 
+        System.out.println(new File(FILE_NAME).getAbsolutePath());
         try (BufferedReader reader = new BufferedReader(
                 new FileReader(FILE_NAME))) {
 
@@ -63,4 +65,21 @@ public class FileHandler {
 
         return count;
     }
+
+    public static void updateAccounts(Account[] account, int count) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(FILE_NAME, false))) {
+            for (int i = 0; i < count; i++) {
+                writer.write(account[i].getAccountNumber() + ",");
+                writer.write(account[i].getAccountHolderName() + ",");
+                writer.write(account[i].getBalance() + "");
+                writer.newLine();
+            }
+            System.out.println("Account updated successfully");
+
+        } catch (IOException e) {
+            System.out.println("Error updating accounts: " + e.getMessage());
+        }
+    }
+
 }
